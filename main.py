@@ -96,6 +96,10 @@ def write_atomically(out_dir, data):
     fd, tmp_name = tempfile.mkstemp(dir=out_dir, prefix=".entry-", suffix=".tmp")
     try:
         with os.fdopen(fd, "wb") as tmp:
+            # mkstemp creates the temp file mode 0600; the grader may run
+            # as a different user, so make the output world-readable
+            # (0644) before the atomic replace publishes it.
+            os.fchmod(tmp.fileno(), 0o644)
             tmp.write(data)
             tmp.flush()
             os.fsync(tmp.fileno())
